@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deezer-Manager | Buscador de artistas</title>
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="styles/modo.css">
+</head>
+<body>
+    <button id="btn-modo">
+        <img src="assets/modoclaro.png" alt="Modo">
+    </button>
+    <header class="top-bar">
+        <div class="logo-small">Deezer<span>-Manager</span></div>
+        <nav class="navbar">
+            <a href="index.html" class="cerrarBtn">Cerrar sesión</a>
+        </nav>
+    </header>
+
+    <main class="app-shell">
+        <section class="search-panel">
+            <div class="search-header">
+                <h1>Buscador de artistas</h1>
+                <p>Busca artistas en Deezer, explora su discografía y reproduce previews de canciones.</p>
+            </div>
+
+            <form id="artist-search-form" class="search-form">
+                <input id="artist-query" type="search" placeholder="Buscar artista..." aria-label="Buscar artista" autocomplete="off">
+                <button type="submit">Buscar</button>
+            </form>
+
+            <div id="search-status" class="search-status">Escribe el nombre de un artista y presiona buscar.</div>
+            <div id="artist-results" class="artist-results"></div>
+        </section>
+
+        <section class="detail-panel">
+            <div id="artist-detail" class="artist-detail">
+                <div class="detail-empty">Selecciona un artista para ver su perfil, álbumes y canciones.</div>
+            </div>
+        </section>
+    </main>
+
+    <script src="scripts/Scriptdashboard.js"></script>
+    <script src="scripts/script-modo.js"></script>
+    
+    <!-- Spinner de carga -->
+    <div id="spinner-overlay" style="display:none;">
+        <div class="spinner"></div>
+    </div>
+</body>
+</html>

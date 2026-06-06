@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Registro | Banca 360</title>
+        <link rel="stylesheet" href="/styles/stylesregistro.css">
+        <link rel="stylesheet" href="styles/modo.css">
+    </head>
+    <body>
+        <button id="btn-modo">
+            <img src="assets/modoclaro.png" alt="Modo">
+        </button>
+        <div class="register-container">
+            <div class="register-box">
+                <div class="logo">
+                    <h2>Banca<span> 360</span></h2>
+                </div>
+                <p class="welcome-text">Regístrate para crear tu cuenta.</p>
+                <form action="#">
+                    <div class="input-group">
+                        <label for="username">Usuario</label>
+                        <input type="text" id="username" placeholder="Elige un nombre de usuario" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="email">Correo electrónico</label>
+                        <input type="email" id="email" placeholder="Ingresa tu correo electrónico" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Contraseña</label>
+                        <div class="password-container">
+                            <input type="password" id="password" placeholder="••••••••" required minlength="6">
+                            <button id="toggle-password-reg" class="toggle-password-btn">
+                                <img id="icono-password-reg" src="assets/ocultaroscuro.png" alt="Mostrar/Ocultar contraseña" class="icono-password" />
+                            </button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="confirm-password">Confirmar contraseña</label>
+                        <div class="password-container">
+                            <input type="password" id="confirm-password" placeholder="••••••••" required>
+                            <button id="toggle-confirm-password-reg" class="toggle-password-btn">
+                                <img id="icono-confirm-password-reg" src="assets/ocultaroscuro.png" alt="Mostrar/Ocultar contraseña" class="icono-password" />
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="register-btn">Crear cuenta</button>
+                </form>
+            </div>
+        </div>
+        <!-- Script externo para manejar el registro y almacenamiento de datos -->
+        <script src="scripts/Scriptregistro.js"></script>
+        <script src="scripts/script-modo.js"></script>
+    </body>
+</html>
