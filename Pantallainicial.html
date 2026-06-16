@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,18 +8,26 @@
     <link rel="stylesheet" href="styles/dashboard.css">
     <link rel="stylesheet" href="styles/modo.css">
 </head>
+
 <body>
-    <button id="btn-modo">
-        <img src="assets/modoclaro.png" alt="Modo">
-    </button>
     <header class="top-bar">
-        <div class="logo-small">Deezer<span>-Manager</span></div>
+        <div class="logo-small">
+            <img src="assets/Deezer_logo,_2023.svg.png" alt="Deezer Logo" class="logo-img-small">
+            <span>-Manager</span>
+        </div>
         <nav class="navbar">
-            <a href="index.html" class="cerrarBtn">Cerrar sesión</a>
+            <div class="nav-tabs">
+                <button id="tab-search" class="nav-tab active" type="button">Buscador</button>
+                <button id="tab-favorites" class="nav-tab" type="button">Mis álbumes</button>
+            </div>
+            <button id="btn-modo" class="btn-modo-dashboard">
+                <img src="assets/modoclaro.png" alt="Modo">
+            </button>
+            <a href="index.html" class="cerrarBtn" id="logout-btn">Cerrar sesión</a>
         </nav>
     </header>
 
-    <main class="app-shell">
+    <main id="search-shell" class="app-shell">
         <section class="search-panel">
             <div class="search-header">
                 <h1>Buscador de artistas</h1>
@@ -26,7 +35,8 @@
             </div>
 
             <form id="artist-search-form" class="search-form">
-                <input id="artist-query" type="search" placeholder="Buscar artista..." aria-label="Buscar artista" autocomplete="off">
+                <input id="artist-query" type="search" placeholder="Buscar artista..." aria-label="Buscar artista"
+                    autocomplete="off">
                 <button type="submit">Buscar</button>
             </form>
 
@@ -41,12 +51,35 @@
         </section>
     </main>
 
+    <main id="favorites-shell" class="favorites-shell" style="display:none;">
+        <section class="favorites-panel">
+            <div class="favorites-header">
+                <h1>Mis álbumes</h1>
+                <p>Tu colección personal de álbumes favoritos.</p>
+            </div>
+            <div class="favorites-filter">
+                <label for="rating-filter">Filtrar por calificación:</label>
+                <select id="rating-filter">
+                    <option value="0">Todos</option>
+                    <option value="1">★ 1 estrella o más</option>
+                    <option value="2">★★ 2 estrellas o más</option>
+                    <option value="3">★★★ 3 estrellas o más</option>
+                    <option value="4">★★★★ 4 estrellas o más</option>
+                    <option value="5">★★★★★ Solo 5 estrellas</option>
+                </select>
+            </div>
+            <p id="favorites-count" class="favorites-count"></p>
+            <div id="favorites-grid" class="favorites-grid"></div>
+        </section>
+    </main>
+
     <script src="scripts/Scriptdashboard.js"></script>
     <script src="scripts/script-modo.js"></script>
-    
+
     <!-- Spinner de carga -->
     <div id="spinner-overlay" style="display:none;">
         <div class="spinner"></div>
     </div>
 </body>
+
 </html>

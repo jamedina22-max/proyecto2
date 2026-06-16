@@ -14,10 +14,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function actualizarBoton() {
         if (modo === 'claro') {
-            img.src = basePath + 'Assets/modoclaro.png';
+            img.src = basePath + 'assets/modoclaro.png';
             btnModo.style.backgroundColor = 'white';
         } else {
-            img.src = basePath + 'Assets/modoscuro.png';
+            img.src = basePath + 'assets/modoscuro.png';
             btnModo.style.backgroundColor = 'black';
         }
     }
@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function actualizarIconosPassword() {
         const iconos = document.querySelectorAll('.icono-password');
         iconos.forEach(icono => {
-            icono.src = modo === 'oscuro' ? basePath + 'Assets/ocultaroscuro.png' : basePath + 'Assets/ocultarclaro.png';
+            icono.src = modo === 'oscuro' ? basePath + 'assets/ocultaroscuro.png' : basePath + 'assets/ocultarclaro.png';
         });
     }
 

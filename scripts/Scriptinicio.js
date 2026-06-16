@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const iconoPasswordLogin = document.getElementById('icono-password-login');
     const modo = localStorage.getItem('modo') || 'claro';
     if (iconoPasswordLogin) {
-        iconoPasswordLogin.src = modo === 'oscuro' ? 'Assets/ocultaroscuro.png' : 'Assets/ocultarclaro.png';
+        iconoPasswordLogin.src = modo === 'oscuro' ? 'assets/ocultaroscuro.png' : 'assets/ocultarclaro.png';
     }
     if (togglePasswordLogin) {
         togglePasswordLogin.addEventListener('click', function(e) {
@@ -86,13 +86,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="password-container">
                         <input type="password" id="new-password" placeholder="Nueva contraseña" required minlength="6">
                         <button id="toggle-new-password" class="toggle-password-btn">
-                            <img id="icono-new-password" src="Assets/ocultaroscuro.png" alt="Mostrar/Ocultar contraseña" class="icono-password" />
+                            <img id="icono-new-password" src="assets/ocultaroscuro.png" alt="Mostrar/Ocultar contraseña" class="icono-password" />
                         </button>
                     </div>
                     <div class="password-container">
                         <input type="password" id="confirm-password" placeholder="Confirmar contraseña" required>
                         <button id="toggle-confirm-password" class="toggle-password-btn">
-                            <img id="icono-confirm-password" src="Assets/ocultaroscuro.png" alt="Mostrar/Ocultar contraseña" class="icono-password" />
+                            <img id="icono-confirm-password" src="assets/ocultaroscuro.png" alt="Mostrar/Ocultar contraseña" class="icono-password" />
                         </button>
                     </div>
                     <button id="save-new-password">Guardar nueva contraseña</button>

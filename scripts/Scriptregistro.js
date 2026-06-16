@@ -8,8 +8,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const iconoPasswordReg = document.getElementById('icono-password-reg');
     const iconoConfirmPasswordReg = document.getElementById('icono-confirm-password-reg');
     const modo = localStorage.getItem('modo') || 'claro';
-    if (iconoPasswordReg) iconoPasswordReg.src = modo === 'oscuro' ? 'Assets/ocultaroscuro.png' : 'Assets/ocultarclaro.png';
-    if (iconoConfirmPasswordReg) iconoConfirmPasswordReg.src = modo === 'oscuro' ? 'Assets/ocultaroscuro.png' : 'Assets/ocultarclaro.png';
+    if (iconoPasswordReg) iconoPasswordReg.src = modo === 'oscuro' ? 'assets/ocultaroscuro.png' : 'assets/ocultarclaro.png';
+    if (iconoConfirmPasswordReg) iconoConfirmPasswordReg.src = modo === 'oscuro' ? 'assets/ocultaroscuro.png' : 'assets/ocultarclaro.png';
 
     if (togglePasswordReg) {
         togglePasswordReg.addEventListener('click', function(e) {

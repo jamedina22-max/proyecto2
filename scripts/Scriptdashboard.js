@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const currentUser = localStorage.getItem('currentUser');
     const searchForm = document.getElementById('artist-search-form');
     const queryInput = document.getElementById('artist-query');
@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function parseProxyJson(response) {
-        return response.text().then(function(text) {
+        return response.text().then(function (text) {
             try {
                 const parsed = JSON.parse(text);
                 if (parsed && parsed.contents && typeof parsed.contents === 'string') {
@@ -59,15 +59,15 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function fetchJsonp(url) {
-        return new Promise(function(resolve, reject) {
+        return new Promise(function (resolve, reject) {
             const callbackName = 'deezerJsonpCallback_' + Math.random().toString(36).slice(2);
             const script = document.createElement('script');
-            window[callbackName] = function(data) {
+            window[callbackName] = function (data) {
                 delete window[callbackName];
                 document.head.removeChild(script);
                 resolve(data);
             };
-            script.onerror = function() {
+            script.onerror = function () {
                 delete window[callbackName];
                 if (script.parentNode) {
                     document.head.removeChild(script);
@@ -85,25 +85,25 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         const proxyUrl = buildProxyUrl(url, PROXIES[proxyIndex]);
-        return fetch(proxyUrl).then(function(response) {
+        return fetch(proxyUrl).then(function (response) {
             if (!response.ok) {
                 throw new Error('Error de red al conectar con Deezer. Proxy: ' + PROXIES[proxyIndex].prefix);
             }
             return parseProxyJson(response);
-        }).catch(function() {
+        }).catch(function () {
             return tryFetchWithProxies(url, proxyIndex + 1);
         });
     }
 
     function safeFetch(url) {
         return fetch(url)
-            .then(function(response) {
+            .then(function (response) {
                 if (!response.ok) {
                     throw new Error('Error de red al conectar con Deezer.');
                 }
                 return response.json();
             })
-            .catch(function() {
+            .catch(function () {
                 return tryFetchWithProxies(url, 0);
             });
     }
@@ -174,27 +174,44 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         playerArea.innerHTML =
             '<div class="player-info">' +
-                '<strong>' + trackTitle + '</strong>' +
-                '<span id="player-time">0:00 / 0:00</span>' +
+            '<strong>' + trackTitle + '</strong>' +
+            '<span id="player-time">0:00 / 0:00</span>' +
             '</div>' +
             '<div class="player-bar">' +
-                '<button id="player-playpause" type="button">Pausar</button>' +
-                '<div class="player-progress" id="player-progress-bar">' +
-                    '<span class="player-progress-fill" id="player-progress-fill"></span>' +
-                '</div>' +
+            '<button id="player-playpause" type="button">Pausar</button>' +
+            '<div class="player-progress" id="player-progress-bar">' +
+            '<span class="player-progress-fill" id="player-progress-fill"></span>' +
+            '</div>' +
             '</div>';
         playerArea.classList.remove('hidden');
     }
 
-    detailContainer.addEventListener('click', function(event) {
-        const backButton = event.target.closest('#albums-back');
+    detailContainer.addEventListener('click', function (event) {
+        var favToggle = event.target.closest('.fav-toggle-btn');
+        if (favToggle) {
+            var albumData = {
+                id: favToggle.dataset.albumId,
+                title: favToggle.dataset.albumTitle,
+                cover_medium: favToggle.dataset.albumCover,
+                artist_name: favToggle.dataset.artistName,
+                release_date: favToggle.dataset.releaseDate,
+                nb_tracks: parseInt(favToggle.dataset.nbTracks, 10) || 0
+            };
+            toggleFavorite(albumData);
+            var nowFav = isFavorite(albumData.id);
+            favToggle.textContent = nowFav ? '❤️ Favorito' : '🤍 Agregar a favoritos';
+            favToggle.classList.toggle('is-fav', nowFav);
+            return;
+        }
+
+        var backButton = event.target.closest('#albums-back');
         if (backButton) {
-            const albumGrid = detailContainer.querySelector('.albums-grid');
+            var albumGrid = detailContainer.querySelector('.albums-grid');
             if (albumGrid) {
                 albumGrid.classList.remove('hidden');
             }
             backButton.classList.add('hidden');
-            const albumTracksSection = detailContainer.querySelector('#album-tracks');
+            var albumTracksSection = detailContainer.querySelector('#album-tracks');
             if (albumTracksSection) {
                 albumTracksSection.innerHTML = '';
             }
@@ -203,9 +220,9 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        const albumButton = event.target.closest('.album-tracks-button');
+        var albumButton = event.target.closest('.album-tracks-button');
         if (albumButton) {
-            const albumId = albumButton.dataset.albumId;
+            var albumId = albumButton.dataset.albumId;
             if (!albumId) {
                 setStatus('ID de álbum inválido.', 'error');
                 return;
@@ -214,26 +231,26 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        const progressBar = event.target.closest('#player-progress-bar');
+        var progressBar = event.target.closest('#player-progress-bar');
         if (progressBar && currentAudio) {
-            const rect = progressBar.getBoundingClientRect();
-            const clickX = event.clientX - rect.left;
-            const ratio = Math.max(0, Math.min(1, clickX / rect.width));
+            var rect = progressBar.getBoundingClientRect();
+            var clickX = event.clientX - rect.left;
+            var ratio = Math.max(0, Math.min(1, clickX / rect.width));
             currentAudio.currentTime = currentAudio.duration * ratio;
             updatePlayerUI();
             return;
         }
 
-        const playerButton = event.target.closest('#player-playpause');
+        var playerButton = event.target.closest('#player-playpause');
         if (playerButton) {
             togglePlayback();
             return;
         }
 
-        const previewButton = event.target.closest('button[data-preview]');
+        var previewButton = event.target.closest('button[data-preview]');
         if (previewButton) {
-            const previewUrl = previewButton.dataset.preview;
-            const trackTitle = previewButton.dataset.trackTitle || 'Track';
+            var previewUrl = previewButton.dataset.preview;
+            var trackTitle = previewButton.dataset.trackTitle || 'Track';
             if (!previewUrl) {
                 alert('Este track no tiene preview disponible.');
                 return;
@@ -254,7 +271,7 @@ document.addEventListener('DOMContentLoaded', function() {
             showPlayer(trackTitle);
             playbackTimer = window.setInterval(updatePlayerUI, 250);
             currentAudio.ontimeupdate = updatePlayerUI;
-            currentAudio.onended = function() {
+            currentAudio.onended = function () {
                 if (currentPreviewButton) {
                     currentPreviewButton.textContent = 'Reproducir';
                 }
@@ -279,22 +296,22 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         setStatus('Artistas encontrados. Selecciona uno para ver su detalle.', 'info');
-        resultsContainer.innerHTML = artists.map(function(artist) {
+        resultsContainer.innerHTML = artists.map(function (artist) {
             return (
                 '<article class="artist-card" data-artist-id="' + artist.id + '">' +
-                    '<img class="artist-photo" src="' + artist.picture_medium + '" alt="' + artist.name + '">' +
-                    '<h3>' + artist.name + '</h3>' +
-                    '<div class="artist-meta">' +
-                        '<span>Fans: ' + (artist.nb_fan || 'N/A') + '</span>' +
-                        '<span>ID: ' + artist.id + '</span>' +
-                    '</div>' +
+                '<img class="artist-photo" src="' + artist.picture_medium + '" alt="' + artist.name + '">' +
+                '<h3>' + artist.name + '</h3>' +
+                '<div class="artist-meta">' +
+                '<span>Fans: ' + (artist.nb_fan || 'N/A') + '</span>' +
+                '<span>ID: ' + artist.id + '</span>' +
+                '</div>' +
                 '</article>'
             );
         }).join('');
 
         const cards = resultsContainer.querySelectorAll('.artist-card');
-        cards.forEach(function(card) {
-            card.addEventListener('click', function() {
+        cards.forEach(function (card) {
+            card.addEventListener('click', function () {
                 const artistId = card.dataset.artistId;
                 loadArtistDetail(artistId);
             });
@@ -303,32 +320,47 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function renderArtistDetail(artist, albums) {
         const artistImage = artist.picture_big || artist.picture_medium || '';
-        const albumCards = Array.isArray(albums) && albums.length > 0 ? albums.map(function(album) {
-            const trackCount = album.nb_tracks != null
+        const artistName = artist.name || 'Artista desconocido';
+        const albumCards = Array.isArray(albums) && albums.length > 0 ? albums.map(function (album) {
+            var trackCount = album.nb_tracks != null
                 ? album.nb_tracks + ' canciones'
                 : (album.tracklist ? 'Tracklist disponible' : 'Información de canciones no disponible');
+            var fav = isFavorite(album.id);
+            var favLabel = fav ? '❤️ Favorito' : '🤍 Agregar a favoritos';
+            var favClass = fav ? 'fav-toggle-btn is-fav' : 'fav-toggle-btn';
+            var safeTitle = (album.title || '').replace(/"/g, '&quot;');
+            var safeCover = (album.cover_medium || '').replace(/"/g, '&quot;');
+            var safeArtist = artistName.replace(/"/g, '&quot;');
             return (
                 '<article class="album-card">' +
-                    '<img src="' + album.cover_medium + '" alt="' + album.title + '">' +
-                    '<div>' +
-                        '<h4>' + album.title + '</h4>' +
-                        '<p>' + (album.release_date || 'Fecha no disponible') + '</p>' +
-                        '<p>' + trackCount + '</p>' +
-                        '<button type="button" class="album-tracks-button" data-album-id="' + album.id + '">Ver canciones</button>' +
-                    '</div>' +
+                '<img src="' + album.cover_medium + '" alt="' + album.title + '">' +
+                '<div>' +
+                '<h4>' + album.title + '</h4>' +
+                '<p>' + (album.release_date || 'Fecha no disponible') + '</p>' +
+                '<p>' + trackCount + '</p>' +
+                '<button type="button" class="album-tracks-button" data-album-id="' + album.id + '">Ver canciones</button>' +
+                '<button type="button" class="' + favClass + '"' +
+                ' data-album-id="' + album.id + '"' +
+                ' data-album-title="' + safeTitle + '"' +
+                ' data-album-cover="' + safeCover + '"' +
+                ' data-artist-name="' + safeArtist + '"' +
+                ' data-release-date="' + (album.release_date || '') + '"' +
+                ' data-nb-tracks="' + (album.nb_tracks || 0) + '"' +
+                '>' + favLabel + '</button>' +
+                '</div>' +
                 '</article>'
             );
         }).join('') : '<div class="empty-state">No se encontraron álbumes para este artista.</div>';
 
         detailContainer.innerHTML = (
             '<div class="artist-header">' +
-                '<img src="' + artistImage + '" alt="' + artist.name + '">' +
-                '<div>' +
-                    '<h2>' + artist.name + '</h2>' +
-                    '<p>' + (artist.nb_fan ? artist.nb_fan.toLocaleString('es-ES') + ' fans' : 'Fans no disponibles') + '</p>' +
-                    '<p>Tipo: ' + (artist.type || 'Artista') + '</p>' +
-                    '<p>Popularidad: ' + (artist.radio ? 'Activo en radio' : 'No activo en radio') + '</p>' +
-                '</div>' +
+            '<img src="' + artistImage + '" alt="' + artistName + '">' +
+            '<div>' +
+            '<h2>' + artistName + '</h2>' +
+            '<p>' + (artist.nb_fan ? artist.nb_fan.toLocaleString('es-ES') + ' fans' : 'Fans no disponibles') + '</p>' +
+            '<p>Tipo: ' + (artist.type || 'Artista') + '</p>' +
+            '<p>Popularidad: ' + (artist.radio ? 'Activo en radio' : 'No activo en radio') + '</p>' +
+            '</div>' +
             '</div>' +
             '<button id="albums-back" class="albums-back-button hidden" type="button">← Volver a la lista de álbumes</button>' +
             '<div class="albums-grid">' + albumCards + '</div>' +
@@ -337,14 +369,14 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function renderAlbumTracks(album, tracks) {
-        const albumTracks = Array.isArray(tracks) && tracks.length > 0 ? tracks.map(function(track, index) {
+        const albumTracks = Array.isArray(tracks) && tracks.length > 0 ? tracks.map(function (track, index) {
             return (
                 '<div class="track-row">' +
-                    '<div>' +
-                        '<strong>' + (index + 1) + '. ' + track.title + '</strong>' +
-                        '<span>' + (track.duration ? Math.floor(track.duration / 60) + ':' + String(track.duration % 60).padStart(2, '0') : 'Duración no disponible') + '</span>' +
-                    '</div>' +
-                    '<button type="button" data-preview="' + (track.preview || '') + '" data-track-title="' + (track.title.replace(/"/g, '&quot;')) + '">' + (track.preview ? 'Reproducir' : 'Sin preview') + '</button>' +
+                '<div>' +
+                '<strong>' + (index + 1) + '. ' + track.title + '</strong>' +
+                '<span>' + (track.duration ? Math.floor(track.duration / 60) + ':' + String(track.duration % 60).padStart(2, '0') : 'Duración no disponible') + '</span>' +
+                '</div>' +
+                '<button type="button" data-preview="' + (track.preview || '') + '" data-track-title="' + (track.title.replace(/"/g, '&quot;')) + '">' + (track.preview ? 'Reproducir' : 'Sin preview') + '</button>' +
                 '</div>'
             );
         }).join('') : '<div class="empty-state">No hay canciones disponibles en este álbum.</div>';
@@ -362,10 +394,10 @@ document.addEventListener('DOMContentLoaded', function() {
         if (albumTracksSection) {
             albumTracksSection.innerHTML = (
                 '<div class="album-detail-header">' +
-                    '<div>' +
-                        '<h3>Álbum: ' + album.title + '</h3>' +
-                        '<p>' + (album.release_date || 'Fecha no disponible') + '</p>' +
-                    '</div>' +
+                '<div>' +
+                '<h3>Álbum: ' + album.title + '</h3>' +
+                '<p>' + (album.release_date || 'Fecha no disponible') + '</p>' +
+                '</div>' +
                 '</div>' +
                 '<div id="player-area" class="player-area hidden"></div>' +
                 '<div class="tracks-list">' + albumTracks + '</div>'
@@ -386,21 +418,21 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         safeFetch(API_URL + '/album/' + albumId + '/tracks')
-            .then(function(data) {
+            .then(function (data) {
                 if (!data || !Array.isArray(data.data)) {
                     renderEmptyState('No se pudieron cargar las canciones del álbum.');
                     return;
                 }
                 safeFetch(API_URL + '/album/' + albumId)
-                    .then(function(albumInfo) {
+                    .then(function (albumInfo) {
                         renderAlbumTracks(albumInfo, data.data);
                         setStatus('Listado de canciones cargado.', 'info');
                     })
-                    .catch(function() {
+                    .catch(function () {
                         renderAlbumTracks({ title: 'Álbum', release_date: '' }, data.data);
                     });
             })
-            .catch(function(error) {
+            .catch(function (error) {
                 console.error(error);
                 setStatus('Error al cargar las canciones. Intenta de nuevo.', 'error');
             });
@@ -420,20 +452,20 @@ document.addEventListener('DOMContentLoaded', function() {
             safeFetch(API_URL + '/artist/' + artistId),
             safeFetch(API_URL + '/artist/' + artistId + '/albums')
         ])
-        .then(function(results) {
-            const artistData = results[0];
-            const albumData = results[1];
-            const albums = Array.isArray(albumData.data) ? albumData.data : [];
-            renderArtistDetail(artistData, albums);
-            setStatus('Detalle del artista cargado.', 'info');
-        })
-        .catch(function(error) {
-            console.error(error);
-            renderEmptyState('No se pudo cargar el detalle del artista. Intenta nuevamente.');
-        });
+            .then(function (results) {
+                const artistData = results[0];
+                const albumData = results[1];
+                const albums = Array.isArray(albumData.data) ? albumData.data : [];
+                renderArtistDetail(artistData, albums);
+                setStatus('Detalle del artista cargado.', 'info');
+            })
+            .catch(function (error) {
+                console.error(error);
+                renderEmptyState('No se pudo cargar el detalle del artista. Intenta nuevamente.');
+            });
     }
 
-    searchForm.addEventListener('submit', function(event) {
+    searchForm.addEventListener('submit', function (event) {
         event.preventDefault();
         const query = queryInput.value.trim();
         if (!query) {
@@ -447,16 +479,239 @@ document.addEventListener('DOMContentLoaded', function() {
         clearAudio();
 
         safeFetch(API_URL + '/search/artist?q=' + encodeURIComponent(query))
-            .then(function(data) {
+            .then(function (data) {
                 if (!data || !Array.isArray(data.data) || data.data.length === 0) {
                     renderEmptyState('No hay artistas que coincidan con "' + query + '".');
                     return;
                 }
                 renderArtists(data.data);
             })
-            .catch(function(error) {
+            .catch(function (error) {
                 console.error(error);
                 renderEmptyState('No se pudo completar la búsqueda. Revisa tu conexión o inténtalo más tarde.');
             });
     });
+
+    // ===== MÓDULO MIS ÁLBUMES =====
+
+    var searchShell = document.getElementById('search-shell');
+    var favoritesShell = document.getElementById('favorites-shell');
+    var tabSearch = document.getElementById('tab-search');
+    var tabFavorites = document.getElementById('tab-favorites');
+    var ratingFilter = document.getElementById('rating-filter');
+    var favoritesGrid = document.getElementById('favorites-grid');
+    var favoritesCount = document.getElementById('favorites-count');
+
+    // --- Persistencia de favoritos en localStorage ---
+
+    function getFavoritesKey() {
+        return 'favorites_' + currentUser;
+    }
+
+    function getFavorites() {
+        try {
+            var data = localStorage.getItem(getFavoritesKey());
+            return data ? JSON.parse(data) : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveFavorites(favorites) {
+        localStorage.setItem(getFavoritesKey(), JSON.stringify(favorites));
+    }
+
+    function isFavorite(albumId) {
+        var favorites = getFavorites();
+        return favorites.hasOwnProperty(String(albumId));
+    }
+
+    function toggleFavorite(albumData) {
+        var favorites = getFavorites();
+        var key = String(albumData.id);
+        if (favorites[key]) {
+            delete favorites[key];
+        } else {
+            favorites[key] = {
+                id: albumData.id,
+                title: albumData.title,
+                cover_medium: albumData.cover_medium,
+                artist_name: albumData.artist_name,
+                release_date: albumData.release_date,
+                nb_tracks: albumData.nb_tracks,
+                rating: 0
+            };
+        }
+        saveFavorites(favorites);
+    }
+
+    function setRating(albumId, rating) {
+        var favorites = getFavorites();
+        var key = String(albumId);
+        if (favorites[key]) {
+            favorites[key].rating = rating;
+            saveFavorites(favorites);
+        }
+    }
+
+    // --- Navegación por pestañas ---
+
+    function showSearchView() {
+        searchShell.style.display = '';
+        favoritesShell.style.display = 'none';
+        tabSearch.classList.add('active');
+        tabFavorites.classList.remove('active');
+    }
+
+    function showFavoritesView() {
+        searchShell.style.display = 'none';
+        favoritesShell.style.display = '';
+        tabSearch.classList.remove('active');
+        tabFavorites.classList.add('active');
+        clearAudio();
+        renderFavorites();
+    }
+
+    if (tabSearch) {
+        tabSearch.addEventListener('click', showSearchView);
+    }
+    if (tabFavorites) {
+        tabFavorites.addEventListener('click', showFavoritesView);
+    }
+
+    // --- Renderizado de favoritos ---
+
+    function buildStars(albumId, currentRating) {
+        var html = '<div class="star-rating" data-album-id="' + albumId + '">';
+        for (var i = 1; i <= 5; i++) {
+            var filledClass = i <= currentRating ? ' filled' : '';
+            html += '<span class="star' + filledClass + '" data-rating="' + i + '" data-album-id="' + albumId + '">★</span>';
+        }
+        html += '</div>';
+        return html;
+    }
+
+    function renderFavorites() {
+        var filterValue = ratingFilter ? parseInt(ratingFilter.value, 10) : 0;
+        var favorites = getFavorites();
+        var keys = Object.keys(favorites);
+
+        // Filtrar por calificación
+        var filtered = keys.filter(function (key) {
+            if (filterValue === 0) return true;
+            return (favorites[key].rating || 0) >= filterValue;
+        });
+
+        // Contador
+        if (favoritesCount) {
+            if (keys.length === 0) {
+                favoritesCount.textContent = '';
+            } else if (filtered.length === keys.length) {
+                favoritesCount.textContent = keys.length + ' álbum' + (keys.length !== 1 ? 'es' : '') + ' en tu colección.';
+            } else {
+                favoritesCount.textContent = 'Mostrando ' + filtered.length + ' de ' + keys.length + ' álbum' + (keys.length !== 1 ? 'es' : '') + '.';
+            }
+        }
+
+        // Estado vacío
+        if (filtered.length === 0) {
+            if (keys.length === 0) {
+                favoritesGrid.innerHTML =
+                    '<div class="favorites-empty">' +
+                    '<div class="empty-icon">💿</div>' +
+                    '<p>Aún no tienes álbumes favoritos. Busca un artista y agrega álbumes a tu colección con el botón 🤍.</p>' +
+                    '</div>';
+            } else {
+                favoritesGrid.innerHTML =
+                    '<div class="favorites-empty">' +
+                    '<div class="empty-icon">🔍</div>' +
+                    '<p>No hay álbumes que coincidan con el filtro seleccionado. Intenta con otra calificación.</p>' +
+                    '</div>';
+            }
+            return;
+        }
+
+        // Generar cards
+        var html = filtered.map(function (key) {
+            var album = favorites[key];
+            var rating = album.rating || 0;
+            return (
+                '<article class="fav-card">' +
+                '<img class="fav-card-cover" src="' + (album.cover_medium || '') + '" alt="' + (album.title || '') + '">' +
+                '<div class="fav-card-body">' +
+                '<h4>' + (album.title || 'Sin título') + '</h4>' +
+                '<p class="fav-artist">' + (album.artist_name || 'Artista desconocido') + '</p>' +
+                '<p class="fav-meta">' + (album.release_date || 'Fecha no disponible') + ' · ' + (album.nb_tracks || 0) + ' canciones</p>' +
+                '<div class="fav-card-actions">' +
+                buildStars(album.id, rating) +
+                '<button type="button" class="fav-remove-btn" data-remove-id="' + album.id + '">Quitar ✕</button>' +
+                '</div>' +
+                '</div>' +
+                '</article>'
+            );
+        }).join('');
+
+        favoritesGrid.innerHTML = html;
+    }
+
+    // --- Eventos delegados para la sección de favoritos ---
+
+    if (favoritesShell) {
+        favoritesShell.addEventListener('click', function (event) {
+            // Click en estrella
+            var star = event.target.closest('.star');
+            if (star) {
+                var albumId = star.dataset.albumId;
+                var rating = parseInt(star.dataset.rating, 10);
+                setRating(albumId, rating);
+                renderFavorites();
+                return;
+            }
+
+            // Click en quitar favorito
+            var removeBtn = event.target.closest('.fav-remove-btn');
+            if (removeBtn) {
+                var removeId = removeBtn.dataset.removeId;
+                var favorites = getFavorites();
+                delete favorites[String(removeId)];
+                saveFavorites(favorites);
+                renderFavorites();
+                return;
+            }
+        });
+
+        // Hover en estrellas (preview visual)
+        favoritesShell.addEventListener('mouseover', function (event) {
+            var star = event.target.closest('.star');
+            if (!star) return;
+            var container = star.closest('.star-rating');
+            if (!container) return;
+            var hoverRating = parseInt(star.dataset.rating, 10);
+            var stars = container.querySelectorAll('.star');
+            stars.forEach(function (s) {
+                var r = parseInt(s.dataset.rating, 10);
+                s.classList.toggle('hovered', r <= hoverRating);
+            });
+        });
+
+        favoritesShell.addEventListener('mouseout', function (event) {
+            var star = event.target.closest('.star');
+            if (!star) return;
+            var container = star.closest('.star-rating');
+            if (!container) return;
+            var stars = container.querySelectorAll('.star');
+            stars.forEach(function (s) {
+                s.classList.remove('hovered');
+            });
+        });
+    }
+
+    // --- Filtrado dinámico ---
+
+    if (ratingFilter) {
+        ratingFilter.addEventListener('change', function () {
+            renderFavorites();
+        });
+    }
+
 });
