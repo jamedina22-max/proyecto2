@@ -44,6 +44,10 @@ body.dark-mode {
 }
 
 
+* {
+    box-sizing: border-box;
+}
+
 html,
 body {
     margin: 0;
@@ -767,4 +771,109 @@ body.dark-mode .logo-img-small {
     color: var(--muted);
     font-size: 0.85rem;
     margin: 0 0 0.75rem;
+}
+
+@media (max-width: 900px) {
+    .app-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .search-panel,
+    .detail-panel,
+    .favorites-panel {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 0.75rem;
+    }
+
+    .top-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1rem;
+    }
+
+    .navbar {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .nav-tabs {
+        order: 2;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .cerrarBtn {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .search-form button {
+        width: 100%;
+    }
+
+    .artist-detail .artist-header {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+    }
+
+    .player-info {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .player-bar {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+@media (max-width: 480px) {
+    .top-bar {
+        padding: 0.9rem;
+    }
+
+    .logo-small {
+        justify-content: center;
+    }
+
+    .nav-tab {
+        padding: 0.55rem 0.8rem;
+        font-size: 0.8rem;
+    }
+
+    .search-header h1,
+    .favorites-header h1 {
+        font-size: 1.35rem;
+    }
+
+    .albums-grid {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+
+    .favorites-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .track-row {
+        grid-template-columns: 1fr;
+        align-items: flex-start;
+    }
+
+    .fav-card-actions {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
 }
