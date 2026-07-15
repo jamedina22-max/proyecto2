@@ -96,16 +96,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function safeFetch(url) {
-        return fetch(url)
-            .then(function (response) {
-                if (!response.ok) {
-                    throw new Error('Error de red al conectar con Deezer.');
-                }
-                return response.json();
-            })
-            .catch(function () {
+        // Como las peticiones a la API de Deezer siempre darán CORS en el navegador,
+        // llamamos directamente a tu función JSONP para que sea instantáneo.
+        return fetchJsonp(url)
+            .catch(function (error) {
+                console.warn("JSONP falló, intentando proxies de respaldo...", error);
+                // Si por alguna razón extraña JSONP falla, usamos los proxies como respaldo
                 return tryFetchWithProxies(url, 0);
-            });
+        });
     }
 
     function clearAudio() {
@@ -369,6 +367,19 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function renderAlbumTracks(album, tracks) {
+        const emptyStateDiv = detailContainer.querySelector('.detail-empty');
+        if (emptyStateDiv) {
+            emptyStateDiv.remove();
+        }
+
+        let albumTracksSection = detailContainer.querySelector('#album-tracks');
+        if (!albumTracksSection) {
+            detailContainer.innerHTML =
+                '<div class="albums-grid hidden"></div>' + 
+                '<div id="album-tracks"></div>';
+            albumTracksSection = detailContainer.querySelector('#album-tracks');
+        }
+
         const albumTracks = Array.isArray(tracks) && tracks.length > 0 ? tracks.map(function (track, index) {
             return (
                 '<div class="track-row">' +
@@ -381,7 +392,7 @@ document.addEventListener('DOMContentLoaded', function () {
             );
         }).join('') : '<div class="empty-state">No hay canciones disponibles en este álbum.</div>';
 
-        const albumTracksSection = detailContainer.querySelector('#album-tracks');
+        //const albumTracksSection = detailContainer.querySelector('#album-tracks');
         const albumBackButton = detailContainer.querySelector('#albums-back');
         const albumGrid = detailContainer.querySelector('.albums-grid');
         if (albumGrid) {
@@ -411,6 +422,20 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        //Ajuste para el funcionamiento de escuchar canciones de los albumes favoritos
+
+        if (detailContainer) {
+            detailContainer.style.display = 'block';
+            detailContainer.classList.remove('hidden');
+            detailContainer.classList.remove('d-none');
+        }
+        var placeholder = detailContainer.querySelector('.empty-state') ||
+                        detailContainer.querySelector('.placeholder') || document.getElementById('artist-detail-placeholder');
+        if (placeholder) {
+            placeholder.style.display = 'none';
+            placeholder.classList.add('hidden');
+        }
+        //-----------------------------------------------------------------------------
         const albumTracksSection = detailContainer.querySelector('#album-tracks');
         if (albumTracksSection) {
             albumTracksSection.innerHTML = '<p class="detail-loading">Cargando canciones del álbum…</p>';
@@ -646,6 +671,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 buildStars(album.id, rating) +
                 '<button type="button" class="fav-remove-btn" data-remove-id="' + album.id + '">Quitar ✕</button>' +
                 '</div>' +
+                //nuevo boton para escuchar canciones del album
+                '<button type="button" class="fav-listen-btn" data-album-id="' + album.id + '" style="width: 100%; margin-top: 10px; border: none; background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: background 0.2s;">' +
+                '▶ Escuchar Álbum' +
+                '</button>' +
                 '</div>' +
                 '</article>'
             );
@@ -678,6 +707,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 renderFavorites();
                 return;
             }
+            //Escuchar album favorito
+            var listenBtn = event.target.closest('.fav-listen-btn');
+            if (listenBtn) {
+                var albumId = listenBtn.dataset.albumId;
+                if (albumId) {
+                    console.log('Intentando cargar canciones del álbum con ID:', albumId);
+                    var tabSearch = document.querySelector('.nav-tab[data-tab="search"]') || 
+                    document.getElementById('tab-search');
+                    if (tabSearch) {
+                        tabSearch.click();
+                    }
+                    loadAlbumTracks(albumId);
+                }   
+                return;
+            }  
         });
 
         // Hover en estrellas (preview visual)
@@ -713,5 +757,4 @@ document.addEventListener('DOMContentLoaded', function () {
             renderFavorites();
         });
     }
-
 });
