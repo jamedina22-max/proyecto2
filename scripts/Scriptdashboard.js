@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', function () {
     const currentUser = localStorage.getItem('currentUser');
+    const logoutBtn = document.getElementById('logout-btn');
     const searchForm = document.getElementById('artist-search-form');
     const queryInput = document.getElementById('artist-query');
     const resultsContainer = document.getElementById('artist-results');
@@ -17,6 +18,17 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!currentUser) {
         window.location.href = 'index.html';
         return;
+    }
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('sessionToken');
+            localStorage.removeItem('tempRecoveryCode');
+            localStorage.removeItem('tempRecoveryUser');
+            window.location.href = 'index.html';
+        });
     }
 
     function setStatus(message, type = 'info') {
