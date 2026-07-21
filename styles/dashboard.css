@@ -72,6 +72,16 @@ input {
 
 body {
     padding: 1rem;
+    overflow-x: hidden;
+}
+
+.top-bar,
+.navbar,
+.nav-tabs,
+.search-panel,
+.detail-panel,
+.favorites-panel {
+    min-width: 0;
 }
 
 .top-bar {
@@ -785,32 +795,120 @@ body.dark-mode .logo-img-small {
 @media (min-width: 768px) {
     .app-shell {
         grid-template-columns: minmax(320px, 420px) 1fr;
-
     }
-    .top-bar{
+
+    .top-bar {
         flex-wrap: nowrap;
     }
 }
 
-/*Responsive pantallas pequeñas*/
-@media (max-width: 480px) {
-    body{
-        padding: 0.5rem;
+/*Responsive pantallas medianas y pequeñas*/
+@media (max-width: 900px) {
+    .top-bar {
+        flex-direction: column;
+        align-items: stretch;
     }
-    .top-bar{
-        padding: 0.75rem 1rem;
-        justify-content: center;
-    }
-    .navbar{
+
+    .navbar {
         width: 100%;
         justify-content: space-between;
-    
+        flex-wrap: wrap;
+        gap: 0.5rem;
     }
-    .search-header h1, .favorites-header h1{
+
+    .nav-tabs {
+        flex: 1 1 100%;
+        justify-content: center;
+        order: 2;
+    }
+
+    .btn-modo-dashboard {
+        margin-left: auto;
+        order: 1;
+    }
+
+    .cerrarBtn {
+        margin-left: auto;
+        order: 3;
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .search-form input,
+    .search-form button {
+        width: 100%;
+    }
+
+    .artist-detail .artist-header {
+        grid-template-columns: 1fr;
+    }
+
+    .player-info {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .favorites-filter {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .favorites-filter select {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 0.75rem;
+    }
+
+    .top-bar {
+        padding: 0.9rem 1rem;
+    }
+
+    .search-panel,
+    .detail-panel,
+    .favorites-panel {
+        padding: 1rem;
+    }
+
+    .search-header h1,
+    .favorites-header h1 {
         font-size: 1.4rem;
     }
-    .search-form button{
+
+    .search-header p,
+    .favorites-header p {
+        font-size: 0.95rem;
+    }
+
+    .nav-tabs {
+        padding: 0.2rem;
+    }
+
+    .nav-tab {
+        padding: 0.6rem 0.8rem;
+        font-size: 0.85rem;
+    }
+
+    .cerrarBtn {
         width: 100%;
-        text-align: center;
+        justify-content: center;
+    }
+
+    .favorites-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .track-row {
+        grid-template-columns: 1fr;
+    }
+
+    .track-row button {
+        justify-self: start;
     }
 }
