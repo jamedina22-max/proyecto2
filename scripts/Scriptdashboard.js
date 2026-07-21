@@ -379,101 +379,131 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function renderAlbumTracks(album, tracks) {
-        const emptyStateDiv = detailContainer.querySelector('.detail-empty');
-        if (emptyStateDiv) {
-            emptyStateDiv.remove();
-        }
-
-        let albumTracksSection = detailContainer.querySelector('#album-tracks');
-        if (!albumTracksSection) {
-            detailContainer.innerHTML =
-                '<div class="albums-grid hidden"></div>' + 
-                '<div id="album-tracks"></div>';
-            albumTracksSection = detailContainer.querySelector('#album-tracks');
-        }
-
-        const albumTracks = Array.isArray(tracks) && tracks.length > 0 ? tracks.map(function (track, index) {
-            return (
-                '<div class="track-row">' +
-                '<div>' +
-                '<strong>' + (index + 1) + '. ' + track.title + '</strong>' +
-                '<span>' + (track.duration ? Math.floor(track.duration / 60) + ':' + String(track.duration % 60).padStart(2, '0') : 'Duración no disponible') + '</span>' +
-                '</div>' +
-                '<button type="button" data-preview="' + (track.preview || '') + '" data-track-title="' + (track.title.replace(/"/g, '&quot;')) + '">' + (track.preview ? 'Reproducir' : 'Sin preview') + '</button>' +
-                '</div>'
-            );
-        }).join('') : '<div class="empty-state">No hay canciones disponibles en este álbum.</div>';
-
-        //const albumTracksSection = detailContainer.querySelector('#album-tracks');
-        const albumBackButton = detailContainer.querySelector('#albums-back');
-        const albumGrid = detailContainer.querySelector('.albums-grid');
-        if (albumGrid) {
-            albumGrid.classList.add('hidden');
-        }
-        if (albumBackButton) {
-            albumBackButton.classList.remove('hidden');
-        }
-
-        if (albumTracksSection) {
-            albumTracksSection.innerHTML = (
-                '<div class="album-detail-header">' +
-                '<div>' +
-                '<h3>Álbum: ' + album.title + '</h3>' +
-                '<p>' + (album.release_date || 'Fecha no disponible') + '</p>' +
-                '</div>' +
-                '</div>' +
-                '<div id="player-area" class="player-area hidden"></div>' +
-                '<div class="tracks-list">' + albumTracks + '</div>'
-            );
-        }
+    var searchInput = document.getElementById('search-input') || 
+                      document.getElementById('artist-input') ||
+                      document.querySelector('input[type="text"]') ||
+                      document.querySelector('input[type="search"]');
+    if (searchInput) {
+        searchInput.value = '';
     }
 
+   
+    const emptyStateDiv = detailContainer.querySelector('.detail-empty');
+    if (emptyStateDiv) {
+        emptyStateDiv.remove();
+    }
+
+    const oldArtistHeader = detailContainer.querySelector('.artist-header') || 
+                            detailContainer.querySelector('.artist-profile') ||
+                            detailContainer.querySelector('.artist-info-card');
+    if (oldArtistHeader) {
+        oldArtistHeader.remove();
+    }
+
+    const albumBackButton = detailContainer.querySelector('#albums-back');
+    if (albumBackButton) {
+        albumBackButton.classList.add('hidden');
+        albumBackButton.style.display = 'none';
+    }
+
+    const albumGrid = detailContainer.querySelector('.albums-grid');
+    if (albumGrid) {
+        albumGrid.classList.add('hidden');
+        albumGrid.style.display = 'none';
+    }
+
+    let albumTracksSection = detailContainer.querySelector('#album-tracks');
+    if (!albumTracksSection) {
+        const newTracksSection = document.createElement('div');
+        newTracksSection.id = 'album-tracks';
+        detailContainer.appendChild(newTracksSection);
+        albumTracksSection = newTracksSection;
+    }
+
+    const albumTracks = Array.isArray(tracks) && tracks.length > 0 ? tracks.map(function (track, index) {
+        return (
+            '<div class="track-row">' +
+            '<div>' +
+            '<strong>' + (index + 1) + '. ' + track.title + '</strong>' +
+            '<span>' + (track.duration ? Math.floor(track.duration / 60) + ':' + String(track.duration % 60).padStart(2, '0') : 'Duración no disponible') + '</span>' +
+            '</div>' +
+            '<button type="button" data-preview="' + (track.preview || '') + '" data-track-title="' + (track.title.replace(/"/g, '&quot;')) + '">' + (track.preview ? 'Reproducir' : 'Sin preview') + '</button>' +
+            '</div>'
+        );
+    }).join('') : '<div class="empty-state">No hay canciones disponibles en este álbum.</div>';
+
+    albumTracksSection.innerHTML = (
+        '<div class="album-detail-header">' +
+        '<div>' +
+        '<h3>Álbum: ' + album.title + (album.artist ? ' — ' + album.artist.name : '') + '</h3>' +
+        '<p>' + (album.release_date || 'Fecha no disponible') + '</p>' +
+        '</div>' +
+        '</div>' +
+        '<div id="player-area" class="player-area hidden"></div>' +
+        '<div class="tracks-list">' + albumTracks + '</div>'
+    );
+}
     function loadAlbumTracks(albumId) {
-        if (!albumId) {
-            setStatus('ID de álbum inválido.', 'error');
-            return;
-        }
-
-        //Ajuste para el funcionamiento de escuchar canciones de los albumes favoritos
-
-        if (detailContainer) {
-            detailContainer.style.display = 'block';
-            detailContainer.classList.remove('hidden');
-            detailContainer.classList.remove('d-none');
-        }
-        var placeholder = detailContainer.querySelector('.empty-state') ||
-                        detailContainer.querySelector('.placeholder') || document.getElementById('artist-detail-placeholder');
-        if (placeholder) {
-            placeholder.style.display = 'none';
-            placeholder.classList.add('hidden');
-        }
-        //-----------------------------------------------------------------------------
-        const albumTracksSection = detailContainer.querySelector('#album-tracks');
-        if (albumTracksSection) {
-            albumTracksSection.innerHTML = '<p class="detail-loading">Cargando canciones del álbum…</p>';
-            setStatus('Cargando canciones del álbum…', 'loading');
-        }
-
-        safeFetch(API_URL + '/album/' + albumId + '/tracks')
-            .then(function (data) {
-                if (!data || !Array.isArray(data.data)) {
-                    renderEmptyState('No se pudieron cargar las canciones del álbum.');
-                    return;
-                }
-                safeFetch(API_URL + '/album/' + albumId)
-                    .then(function (albumInfo) {
-                        renderAlbumTracks(albumInfo, data.data);
-                        setStatus('Listado de canciones cargado.', 'info');
-                    })
-                    .catch(function () {
-                        renderAlbumTracks({ title: 'Álbum', release_date: '' }, data.data);
-                    });
-            })
-            .catch(function (error) {
-                console.error(error);
-                setStatus('Error al cargar las canciones. Intenta de nuevo.', 'error');
-            });
+    if (!albumId) {
+        setStatus('ID de álbum inválido.', 'error');
+        return;
     }
+
+    // 1. Limpiar la sección de la izquierda (resultados de búsqueda anteriores)
+    var searchResultsContainer = document.getElementById('artist-results') || document.querySelector('.artist-results-list');
+    if (searchResultsContainer) {
+        searchResultsContainer.innerHTML = ''; // Limpiamos la lista de artistas viejos
+    }
+    var searchInput = document.querySelector('input[type="text"]') || document.getElementById('artist-input');
+    if (searchInput) {
+        searchInput.value = ''; // Vaciamos el input de texto
+    }
+
+    if (detailContainer) {
+        detailContainer.style.display = 'block'; 
+        detailContainer.classList.remove('hidden'); 
+    }
+
+    var placeholder = detailContainer.querySelector('.detail-empty') || document.getElementById('artist-detail-placeholder');
+    if (placeholder) {
+        placeholder.style.display = 'none';
+    }
+
+    const albumTracksSection = detailContainer ? detailContainer.querySelector('#album-tracks') : null;
+    if (albumTracksSection) {
+        albumTracksSection.innerHTML = '<p class="detail-loading">Cargando canciones del álbum…</p>';
+        setStatus('Cargando canciones del álbum…', 'loading');
+    }
+
+    safeFetch(API_URL + '/album/' + albumId + '/tracks')
+        .then(function (data) {
+            if (!data || !Array.isArray(data.data)) {
+                renderEmptyState('No se pudieron cargar las canciones del álbum.');
+                return;
+            }
+            safeFetch(API_URL + '/album/' + albumId)
+                .then(function (albumInfo) {
+                    if (albumInfo.artist && albumInfo.artist.id) {
+                        safeFetch(API_URL + '/artist/' + albumInfo.artist.id)
+                            .then(function (fullArtistInfo) {
+                                renderArtists([fullArtistInfo]);
+                            })
+                            .catch(function () {
+                                renderArtists([albumInfo.artist]);
+                            });
+                    }
+                    renderAlbumTracks(albumInfo, data.data);
+                    setStatus('Listado de canciones cargado.', 'info');
+                })
+                .catch(function () {
+                    renderAlbumTracks({ title: 'Álbum', release_date: '' }, data.data);
+                });
+        })
+        .catch(function (error) {
+            console.error(error);
+            setStatus('Error al cargar las canciones. Intenta de nuevo.', 'error');
+        });
+}
 
     function loadArtistDetail(artistId) {
         if (!artistId) {

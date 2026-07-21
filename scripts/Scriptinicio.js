@@ -100,3 +100,38 @@ document.addEventListener('DOMContentLoaded', function() {
         if (e.target === modal) modal.classList.remove('activo');
     };
 });
+
+
+const usernameInput = document.getElementById('username') || document.querySelector('input[type="text"]');
+const passwordInput = document.getElementById('password') || document.querySelector('input[type="password"]');
+const loginForm = document.getElementById('login-form') || document.querySelector('form');
+
+
+if (usernameInput) {
+    usernameInput.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault(); // Evitamos que intente enviar el formulario antes de tiempo
+            if (passwordInput) {
+                passwordInput.focus(); // Movemos el cursor al campo de contraseña
+            }
+        }
+    });
+}
+
+
+if (passwordInput) {
+    passwordInput.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault(); 
+            
+            if (loginForm) {
+                loginForm.requestSubmit ? loginForm.requestSubmit() : loginForm.submit(); 
+            } else {
+                var loginBtn = document.getElementById('login-btn') || document.querySelector('.btn-login');
+                if (loginBtn) {
+                    loginBtn.click(); 
+                }
+            }
+        }
+    });
+}
